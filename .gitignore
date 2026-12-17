@@ -1,0 +1,20 @@
+# Python / Debian Host
+host/.venv/
+host/.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Build outputs
+dist/
+
+# Flutter / Android
+android_app/.dart_tool/
+android_app/build/
+android_app/.flutter-plugins
+android_app/.flutter-plugins-dependencies
+android_app/android/.gradle/
+android_app/android/local.properties
+

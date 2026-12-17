@@ -1,0 +1,79 @@
+name: Build Kamla Host Tests & Client Packages
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  host-tests:
+    name: Debian Host Lint & Pytest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Host dependencies
+        working-directory: host
+        run: pip install -e ".[dev]"
+      - name: Run ruff & pytest
+        working-directory: host
+        run: |
+          ruff check app tests
+          pytest -v tests
+
+  build-android-apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Analyze, test, and build Android APK
+        working-directory: android_app
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build apk --release
+      - name: Stage kamla-android.apk
+        run: |
+          mkdir -p dist
+          cp android_app/build/app/outputs/flutter-apk/app-release.apk dist/kamla-android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kamla-android-apk
+          path: dist/kamla-android.apk
+
+  build-linux-zip:
+    name: Build Linux Client ZIP
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux Flutter desktop build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev libsecret-1-dev libjsoncpp-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev zip
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build Linux client zip
+        run: |
+          chmod +x scripts/build_clients.sh scripts/install_linux_client.sh
+          ./scripts/build_clients.sh linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kamla-linux-zip
+          path: dist/kamla-linux.zip
+
