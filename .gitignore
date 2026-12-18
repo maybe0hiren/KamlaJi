@@ -16,5 +16,6 @@ android_app/build/
 android_app/.flutter-plugins
 android_app/.flutter-plugins-dependencies
 android_app/android/.gradle/
+android_app/android/.kotlin/
 android_app/android/local.properties
 
